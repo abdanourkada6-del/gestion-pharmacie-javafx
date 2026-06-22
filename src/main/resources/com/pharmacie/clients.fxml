@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  Page « Clients & Crédit » : gestion des clients et de leurs ventes à crédit.
+  Disposition BorderPane :
+    top    : titre
+    left   : recherche + ListView des clients
+    center : TableView des clients (nom, tél, plafond, solde, jauge d'endettement)
+    right  : carte « Fiche client » + carte « Enregistrer un règlement »
+    bottom : « Historique des règlements » (repliable)
+-->
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.pharmacie.controller.ClientsController"
+            styleClass="content-root">
+
+    <!-- =============================== TOP : titre =============================== -->
+    <top>
+        <HBox alignment="CENTER_LEFT" styleClass="content-area">
+            <children>
+                <Label text="👥 Clients &amp; Crédit" styleClass="page-title"/>
+            </children>
+        </HBox>
+    </top>
+
+    <!-- ===================== LEFT : recherche + liste clients ===================== -->
+    <left>
+        <VBox spacing="10" styleClass="form-card" prefWidth="230">
+            <children>
+                <Label text="Clients" styleClass="section-title"/>
+                <TextField fx:id="clientSearchField" promptText="🔍 Rechercher un client...">
+                    <tooltip><Tooltip text="Filtre la liste des clients par nom"/></tooltip>
+                </TextField>
+                <ListView fx:id="clientsListView" VBox.vgrow="ALWAYS"/>
+            </children>
+        </VBox>
+    </left>
+
+    <!-- ===================== CENTER : tableau clients + soldes ===================== -->
+    <center>
+        <VBox spacing="12" styleClass="content-area">
+            <children>
+                <Label text="Liste des clients &amp; soldes dus" styleClass="card-subtitle"/>
+                <TableView fx:id="clientsTable" VBox.vgrow="ALWAYS" styleClass="data-table">
+                    <columns>
+                        <TableColumn fx:id="colNom" text="Nom" prefWidth="160"/>
+                        <TableColumn fx:id="colTel" text="Téléphone" prefWidth="110"/>
+                        <TableColumn fx:id="colPlafond" text="Plafond" prefWidth="90"/>
+                        <TableColumn fx:id="colSolde" text="Solde dû" prefWidth="100"/>
+                        <TableColumn fx:id="colJauge" text="Endettement" prefWidth="150"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="Aucun client enregistré."/>
+                    </placeholder>
+                </TableView>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <children>
+                        <Label fx:id="clientStatusLabel" text="0 client(s)" styleClass="field-hint"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ProgressIndicator fx:id="exportProgress" visible="false"
+                                           prefWidth="26" prefHeight="26"/>
+                        <Button text="📤 Exporter CSV" onAction="#handleExportClients" styleClass="btn-secondary">
+                            <tooltip><Tooltip text="Exporter la liste des clients et leurs soldes"/></tooltip>
+                        </Button>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </center>
+
+    <!-- ============== RIGHT : fiche client + enregistrement d'un règlement ============== -->
+    <right>
+        <ScrollPane fitToWidth="true" styleClass="form-scroll" prefWidth="340">
+            <content>
+                <VBox spacing="14">
+                    <children>
+
+                        <!-- Carte « Fiche client » -->
+                        <VBox spacing="10" styleClass="form-card">
+                            <children>
+                                <Label text="Fiche client" styleClass="section-title"/>
+                                <GridPane hgap="10" vgap="10" styleClass="form-grid">
+                                    <columnConstraints>
+                                        <ColumnConstraints minWidth="80"/>
+                                        <ColumnConstraints hgrow="ALWAYS"/>
+                                    </columnConstraints>
+                                    <children>
+                                        <Label text="Nom *" styleClass="field-label"
+                                               GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="nomField" promptText="Nom du client"
+                                                   GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                        <Label text="Téléphone" styleClass="field-label"
+                                               GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="telField" promptText="06xxxxxxxx"
+                                                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                        <Label text="Adresse" styleClass="field-label"
+                                               GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="adresseField" promptText="Adresse"
+                                                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                        <Label text="Plafond" styleClass="field-label"
+                                               GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="plafondField" promptText="0 = pas de limite"
+                                                   GridPane.rowIndex="3" GridPane.columnIndex="1">
+                                            <tooltip><Tooltip text="Plafond de crédit autorisé (en DH, 0 = illimité)"/></tooltip>
+                                        </TextField>
+                                    </children>
+                                </GridPane>
+
+                                <Label text="Remarques" styleClass="field-label"/>
+                                <TextArea fx:id="remarquesArea" prefRowCount="2" wrapText="true"
+                                          promptText="Notes sur le client (non enregistrées en base)..."/>
+
+                                <CheckBox fx:id="creditCheck" text="Autoriser le crédit" selected="true">
+                                    <tooltip><Tooltip text="Autorise les ventes à crédit pour ce client"/></tooltip>
+                                </CheckBox>
+
+                                <FlowPane hgap="8" vgap="8" styleClass="button-bar">
+                                    <children>
+                                        <Button text="➕ Ajouter" onAction="#handleAjouterClient" styleClass="btn-primary"/>
+                                        <Button text="✏️ Modifier" onAction="#handleModifierClient" styleClass="btn-secondary"/>
+                                        <Button text="🗑️ Supprimer" onAction="#handleSupprimerClient" styleClass="btn-danger">
+                                            <tooltip><Tooltip text="Suppression refusée si le client a un solde dû"/></tooltip>
+                                        </Button>
+                                        <Button text="♻️ Réinitialiser" onAction="#handleResetClient" styleClass="btn-secondary"/>
+                                    </children>
+                                </FlowPane>
+                            </children>
+                        </VBox>
+
+                        <!-- Carte « Enregistrer un règlement » -->
+                        <VBox spacing="10" styleClass="form-card">
+                            <children>
+                                <Label text="Enregistrer un règlement" styleClass="section-title"/>
+
+                                <VBox spacing="2" styleClass="total-box">
+                                    <children>
+                                        <Label text="Solde dû" styleClass="field-label"/>
+                                        <Label fx:id="soldeLabel" text="0.00 DH" styleClass="total-amount">
+                                            <tooltip><Tooltip text="Solde restant dû par le client sélectionné"/></tooltip>
+                                        </Label>
+                                    </children>
+                                </VBox>
+
+                                <GridPane hgap="10" vgap="10" styleClass="form-grid">
+                                    <columnConstraints>
+                                        <ColumnConstraints minWidth="80"/>
+                                        <ColumnConstraints hgrow="ALWAYS"/>
+                                    </columnConstraints>
+                                    <children>
+                                        <Label text="Montant" styleClass="field-label"
+                                               GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="montantField" promptText="Montant payé (DH)"
+                                                   GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                            <tooltip><Tooltip text="Montant du règlement (≤ solde dû)"/></tooltip>
+                                        </TextField>
+
+                                        <Label text="Date" styleClass="field-label"
+                                               GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                        <DatePicker fx:id="dateReglementPicker" maxWidth="Infinity"
+                                                    GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                    </children>
+                                </GridPane>
+
+                                <Button text="💵 Enregistrer le règlement" maxWidth="Infinity"
+                                        onAction="#handleEnregistrerReglement" styleClass="btn-primary"/>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </right>
+
+    <!-- ================= BOTTOM : historique des règlements (repliable) ================= -->
+    <bottom>
+        <TitledPane text="🧾 Historique des règlements" expanded="false" styleClass="content-area">
+            <content>
+                <VBox spacing="8">
+                    <children>
+                        <Label fx:id="reglementTitleLabel" text="Sélectionnez un client" styleClass="field-hint"/>
+                        <TableView fx:id="reglementTable" prefHeight="180" styleClass="data-table">
+                            <columns>
+                                <TableColumn fx:id="rColDate" text="Date" prefWidth="200"/>
+                                <TableColumn fx:id="rColMontant" text="Montant" prefWidth="140"/>
+                            </columns>
+                            <placeholder>
+                                <Label text="Aucun règlement pour ce client."/>
+                            </placeholder>
+                        </TableView>
+                    </children>
+                </VBox>
+            </content>
+        </TitledPane>
+    </bottom>
+</BorderPane>

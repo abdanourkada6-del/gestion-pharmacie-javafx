@@ -1,0 +1,394 @@
+/* =====================================================================
+   Feuille de style unique - Gestion de Pharmacie
+   Palette médicale : fond clair, accent teal, alertes rouges, succès vert
+   La couleur "-accent" peut être modifiée en direct via le ColorPicker
+   (onglet Paramètres) qui surcharge cette variable sur la racine.
+   ===================================================================== */
+
+.root {
+    /* ---- Variables de couleur réutilisables (couleurs "looked-up") ---- */
+    -accent: #0B8A7A;
+    -bg: #F5F7FA;
+    -card-bg: #FFFFFF;
+    -text-dark: #2C3E50;
+    -muted: #7F8C8D;
+    -danger: #E74C3C;
+    -success: #27AE60;
+    -border: #E1E6EB;
+
+    -fx-font-family: "Segoe UI", "system-ui", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -bg;
+}
+
+/* ============================ Conteneurs ============================ */
+
+.root-pane {
+    -fx-background-color: -bg;
+}
+
+.content-root,
+.content-area {
+    -fx-background-color: -bg;
+    -fx-padding: 16;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dashboard,
+.settings-pane {
+    -fx-padding: 16;
+}
+
+/* Cartes / panneaux blancs avec ombre douce */
+.form-card,
+.side-card {
+    -fx-background-color: -card-bg;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(44, 62, 80, 0.12), 12, 0, 0, 3);
+}
+
+.form-scroll {
+    -fx-background-color: transparent;
+    -fx-padding: 16 0 16 8;
+}
+
+.form-grid {
+    -fx-padding: 6 2 2 2;
+}
+
+/* ============================ Typographie ============================ */
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-dark;
+}
+
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -accent;
+}
+
+.card-subtitle {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-dark;
+}
+
+.field-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-dark;
+}
+
+.field-hint {
+    -fx-font-size: 12px;
+    -fx-text-fill: -muted;
+}
+
+/* ============================ Champs de saisie ============================ */
+
+.text-field,
+.text-area,
+.combo-box,
+.date-picker,
+.spinner {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-color: white;
+}
+
+.text-area .content {
+    -fx-background-radius: 8;
+}
+
+.text-field:focused,
+.text-area:focused,
+.combo-box:focused,
+.date-picker:focused,
+.spinner:focused {
+    -fx-border-color: -accent;
+    -fx-border-width: 1.5;
+}
+
+/* ============================ Boutons ============================ */
+
+.button {
+    -fx-background-radius: 8;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.btn-primary {
+    -fx-background-color: -accent;
+    -fx-text-fill: white;
+}
+.btn-primary:hover {
+    -fx-background-color: derive(-accent, -10%);
+}
+.btn-primary:pressed {
+    -fx-background-color: derive(-accent, -22%);
+}
+
+.btn-secondary {
+    -fx-background-color: transparent;
+    -fx-text-fill: -accent;
+    -fx-border-color: -accent;
+    -fx-border-width: 1.4;
+    -fx-border-radius: 8;
+}
+.btn-secondary:hover {
+    -fx-background-color: derive(-accent, 80%);
+}
+.btn-secondary:pressed {
+    -fx-background-color: derive(-accent, 65%);
+}
+
+.btn-danger {
+    -fx-background-color: -danger;
+    -fx-text-fill: white;
+}
+.btn-danger:hover {
+    -fx-background-color: derive(-danger, -10%);
+}
+.btn-danger:pressed {
+    -fx-background-color: derive(-danger, -22%);
+}
+
+.button-bar {
+    -fx-padding: 8 0 0 0;
+}
+
+/* ============================ Barre d'outils ============================ */
+
+.toolbar {
+    -fx-background-color: -card-bg;
+    -fx-background-radius: 10;
+    -fx-padding: 10 14;
+    -fx-effect: dropshadow(gaussian, rgba(44, 62, 80, 0.08), 8, 0, 0, 2);
+}
+
+/* ============================ MenuBar ============================ */
+
+.main-menu {
+    -fx-background-color: -text-dark;
+}
+.main-menu .label {
+    -fx-text-fill: white;
+}
+.main-menu .menu:hover,
+.main-menu .menu:showing {
+    -fx-background-color: -accent;
+}
+
+/* ============================ Onglets (TabPane) ============================ */
+
+.main-tabs .tab-header-background {
+    -fx-background-color: -card-bg;
+}
+.main-tabs .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 8 18;
+}
+.main-tabs .tab .tab-label {
+    -fx-text-fill: -muted;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.main-tabs .tab:selected {
+    -fx-border-color: transparent transparent -accent transparent;
+    -fx-border-width: 0 0 3 0;
+}
+.main-tabs .tab:selected .tab-label {
+    -fx-text-fill: -accent;
+}
+.main-tabs .tab:hover .tab-label {
+    -fx-text-fill: -text-dark;
+}
+/* supprime le liseré de focus par défaut des onglets */
+.main-tabs .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* ============================ TableView ============================ */
+
+.data-table {
+    -fx-background-color: -card-bg;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: -border;
+    -fx-padding: 2;
+    -fx-effect: dropshadow(gaussian, rgba(44, 62, 80, 0.08), 8, 0, 0, 2);
+}
+.data-table .column-header-background {
+    -fx-background-color: -accent;
+    -fx-background-radius: 8 8 0 0;
+}
+.data-table .column-header,
+.data-table .filler {
+    -fx-background-color: transparent;
+    -fx-size: 38px;
+}
+.data-table .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+}
+.data-table .table-row-cell {
+    -fx-cell-size: 34px;
+    -fx-border-color: transparent;
+}
+.data-table .table-row-cell:odd {
+    -fx-background-color: derive(-bg, 30%);
+}
+.data-table .table-row-cell:even {
+    -fx-background-color: white;
+}
+.data-table .table-row-cell:selected {
+    -fx-background-color: derive(-accent, 75%);
+    -fx-text-fill: -text-dark;
+}
+.data-table .table-cell {
+    -fx-text-fill: -text-dark;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 4 8;
+}
+
+/* ============================ Liste d'alerte ============================ */
+
+.alert-list {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+}
+.alert-list .list-cell {
+    -fx-text-fill: -danger;
+    -fx-padding: 8 10;
+    -fx-font-size: 13px;
+}
+.alert-list .list-cell:empty {
+    -fx-background-color: transparent;
+}
+.alert-list .list-cell:filled:hover {
+    -fx-background-color: derive(-danger, 80%);
+}
+
+/* ============================ Cartes du dashboard ============================ */
+
+.cards-row {
+    -fx-padding: 4 0;
+}
+.stat-card {
+    -fx-background-radius: 14;
+    -fx-padding: 18 20;
+    -fx-spacing: 6;
+    -fx-min-width: 180;
+    -fx-effect: dropshadow(gaussian, rgba(44, 62, 80, 0.18), 12, 0, 0, 4);
+}
+.stat-label {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-opacity: 0.95;
+}
+.stat-value {
+    -fx-text-fill: white;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+.card-teal  { -fx-background-color: linear-gradient(to bottom right, #0B8A7A, #0E6E63); }
+.card-blue  { -fx-background-color: linear-gradient(to bottom right, #2980B9, #1F618D); }
+.card-green { -fx-background-color: linear-gradient(to bottom right, #27AE60, #1E8449); }
+.card-red   { -fx-background-color: linear-gradient(to bottom right, #E74C3C, #B03A2E); }
+
+/* ============================ Montant total (vente) ============================ */
+
+.total-box {
+    -fx-background-color: derive(-accent, 80%);
+    -fx-background-radius: 10;
+    -fx-padding: 12 16;
+}
+.total-amount {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -accent;
+}
+.slider-value {
+    -fx-font-weight: bold;
+    -fx-text-fill: -accent;
+    -fx-min-width: 44;
+}
+
+/* ============================ ProgressBar / Indicator ============================ */
+
+.progress-bar {
+    -fx-background-radius: 6;
+}
+.progress-bar > .track {
+    -fx-background-color: derive(-bg, -3%);
+    -fx-background-radius: 6;
+}
+.dispo-bar {
+    -fx-pref-height: 18;
+}
+.dispo-bar > .bar {
+    -fx-background-color: -success;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+}
+/* Barres de niveau de stock dans le tableau */
+.bar-ok > .bar {
+    -fx-background-color: -accent;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+}
+.bar-low > .bar {
+    -fx-background-color: -danger;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+}
+.progress-indicator {
+    -fx-progress-color: -accent;
+}
+
+/* ============================ Accordion / TitledPane ============================ */
+
+.titled-pane > .title {
+    -fx-background-color: derive(-bg, -2%);
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-dark;
+}
+.titled-pane:expanded > .title {
+    -fx-background-color: derive(-accent, 78%);
+    -fx-text-fill: -accent;
+}
+.titled-pane > .content {
+    -fx-background-color: white;
+    -fx-border-color: -border;
+    -fx-border-radius: 0 0 8 8;
+}
+
+/* ============================ Charts ============================ */
+
+.chart {
+    -fx-padding: 6;
+}
+.chart-title {
+    -fx-text-fill: -text-dark;
+}
+.axis {
+    -fx-tick-label-fill: -muted;
+}
+.default-color0.chart-bar {
+    -fx-bar-fill: -accent;
+}

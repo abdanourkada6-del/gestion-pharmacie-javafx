@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane fx:id="rootPane" xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.pharmacie.controller.MainController"
+            styleClass="root-pane">
+
+    <!-- ======================= MenuBar globale ======================= -->
+    <top>
+        <MenuBar styleClass="main-menu">
+            <menus>
+                <Menu text="Fichier">
+                    <items>
+                        <MenuItem text="📤 Exporter CSV" onAction="#handleMenuExport"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Quitter" onAction="#handleQuitter"/>
+                    </items>
+                </Menu>
+                <Menu text="Édition">
+                    <items>
+                        <MenuItem text="🔄 Rafraîchir" onAction="#handleRefreshAll"/>
+                    </items>
+                </Menu>
+                <Menu text="Aide">
+                    <items>
+                        <MenuItem text="À propos" onAction="#handleAbout"/>
+                    </items>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
+
+    <!-- ======================= Onglets ======================= -->
+    <center>
+        <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" styleClass="main-tabs">
+            <tabs>
+                <!-- Le Tableau de bord est placé en premier : il est donc sélectionné au démarrage -->
+                <Tab text="📊 Tableau de bord">
+                    <content>
+                        <fx:include fx:id="dashboardTab" source="dashboard.fxml"/>
+                    </content>
+                </Tab>
+                <Tab text="💊 Médicaments">
+                    <content>
+                        <fx:include fx:id="medicamentTab" source="medicament.fxml"/>
+                    </content>
+                </Tab>
+                <Tab text="🧾 Ventes">
+                    <content>
+                        <fx:include fx:id="venteTab" source="vente.fxml"/>
+                    </content>
+                </Tab>
+                <Tab text="👥 Clients &amp; Crédit">
+                    <content>
+                        <fx:include fx:id="clientsTab" source="clients.fxml"/>
+                    </content>
+                </Tab>
+                <Tab text="⚙️ Paramètres">
+                    <content>
+                        <ScrollPane fitToWidth="true" styleClass="content-area">
+                            <content>
+                                <VBox spacing="18" styleClass="settings-pane">
+                                    <children>
+                                        <Label text="⚙️ Paramètres" styleClass="section-title"/>
+                                        <VBox spacing="14" styleClass="form-card">
+                                            <children>
+                                                <Label text="Apparence" styleClass="card-subtitle"/>
+                                                <Label text="Choisissez la couleur d'accent appliquée à toute l'interface."
+                                                       styleClass="field-label" wrapText="true"/>
+                                                <HBox spacing="12" alignment="CENTER_LEFT">
+                                                    <children>
+                                                        <Label text="Couleur d'accent :" styleClass="field-label"/>
+                                                        <ColorPicker fx:id="accentPicker" onAction="#handleAccentChange">
+                                                            <tooltip>
+                                                                <Tooltip text="Modifie en direct la couleur d'accent de l'application"/>
+                                                            </tooltip>
+                                                        </ColorPicker>
+                                                        <Button text="Réinitialiser" onAction="#handleResetAccent"
+                                                                styleClass="btn-secondary"/>
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </VBox>
+                                        <VBox spacing="6" styleClass="form-card">
+                                            <children>
+                                                <Label text="À propos du projet" styleClass="card-subtitle"/>
+                                                <Label wrapText="true" styleClass="field-label"
+                                                       text="Application de gestion de pharmacie développée en JavaFX (architecture MVC + DAO) connectée à une base MySQL via JDBC. Projet académique — ENSAO, Génie Informatique."/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+                            </content>
+                        </ScrollPane>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+</BorderPane>

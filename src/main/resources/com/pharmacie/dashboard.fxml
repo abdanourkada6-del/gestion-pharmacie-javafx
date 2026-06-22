@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.pharmacie.controller.DashboardController"
+            fitToWidth="true" styleClass="content-area">
+    <content>
+        <VBox spacing="18" styleClass="dashboard">
+            <children>
+                <HBox alignment="CENTER_LEFT">
+                    <children>
+                        <Label text="📊 Tableau de bord" styleClass="page-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="🔄 Rafraîchir" onAction="#handleRefresh" styleClass="btn-secondary">
+                            <tooltip><Tooltip text="Recalculer les statistiques"/></tooltip>
+                        </Button>
+                    </children>
+                </HBox>
+
+                <!-- ============ Cartes de statistiques ============ -->
+                <HBox spacing="16" styleClass="cards-row">
+                    <children>
+                        <VBox styleClass="stat-card, card-blue" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label text="💊 Médicaments" styleClass="stat-label"/>
+                                <Label fx:id="totalMedicamentsLabel" text="0" styleClass="stat-value"/>
+                            </children>
+                        </VBox>
+                        <VBox styleClass="stat-card, card-green" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label text="🧾 Ventes" styleClass="stat-label"/>
+                                <Label fx:id="totalVentesLabel" text="0" styleClass="stat-value"/>
+                            </children>
+                        </VBox>
+                        <VBox styleClass="stat-card, card-teal" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label text="💰 Chiffre d'affaires" styleClass="stat-label"/>
+                                <Label fx:id="chiffreAffairesLabel" text="0.00 DH" styleClass="stat-value"/>
+                            </children>
+                        </VBox>
+                        <VBox styleClass="stat-card, card-red" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label text="⚠ Alertes stock" styleClass="stat-label"/>
+                                <Label fx:id="alertesLabel" text="0" styleClass="stat-value"/>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+
+                <!-- ============ Taux de disponibilité ============ -->
+                <VBox spacing="8" styleClass="form-card">
+                    <children>
+                        <Label text="Taux de médicaments disponibles" styleClass="card-subtitle"/>
+                        <ProgressBar fx:id="disponibiliteBar" progress="0" maxWidth="Infinity"
+                                     styleClass="dispo-bar"/>
+                        <Label fx:id="disponibiliteLabel" text="0 %" styleClass="field-hint"/>
+                    </children>
+                </VBox>
+
+                <!-- ============ Graphiques ============ -->
+                <HBox spacing="16">
+                    <children>
+                        <VBox styleClass="form-card" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label text="Répartition par catégorie" styleClass="card-subtitle"/>
+                                <PieChart fx:id="categoriePie" legendSide="RIGHT" prefHeight="300"/>
+                            </children>
+                        </VBox>
+                        <VBox styleClass="form-card" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label text="Top 5 des médicaments vendus" styleClass="card-subtitle"/>
+                                <BarChart fx:id="topBar" legendVisible="false" prefHeight="300">
+                                    <xAxis>
+                                        <CategoryAxis fx:id="barX" label="Médicament"/>
+                                    </xAxis>
+                                    <yAxis>
+                                        <NumberAxis fx:id="barY" label="Quantité vendue"/>
+                                    </yAxis>
+                                </BarChart>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </content>
+</ScrollPane>

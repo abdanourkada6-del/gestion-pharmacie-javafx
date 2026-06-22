@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  Page « Ventes » jouant le rôle de caisse (point de vente).
+  Disposition BorderPane :
+    top    : MenuBar locale + titre de la page
+    center : zone « Sélection » + tableau du panier (vente en cours)
+    right  : carte « Récapitulatif & paiement »
+    bottom : « Historique des ventes » (repliable via TitledPane)
+-->
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.pharmacie.controller.VenteController"
+            styleClass="content-root">
+
+    <!-- =========================== TOP : menu + titre =========================== -->
+    <top>
+        <VBox>
+            <children>
+                <MenuBar styleClass="main-menu">
+                    <menus>
+                        <Menu text="Fichier">
+                            <items>
+                                <MenuItem text="📤 Exporter CSV" onAction="#handleExportVente"/>
+                                <SeparatorMenuItem/>
+                                <MenuItem text="Quitter" onAction="#handleQuitter"/>
+                            </items>
+                        </Menu>
+                        <Menu text="Aide">
+                            <items>
+                                <MenuItem text="À propos" onAction="#handleAbout"/>
+                            </items>
+                        </Menu>
+                    </menus>
+                </MenuBar>
+
+                <HBox alignment="CENTER_LEFT" styleClass="content-area">
+                    <children>
+                        <Label text="🧾 Caisse — Nouvelle vente" styleClass="page-title"/>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </top>
+
+    <!-- ================= CENTER : sélection + panier (vente en cours) ================= -->
+    <center>
+        <VBox spacing="12" styleClass="content-area">
+            <children>
+
+                <!-- Carte « Sélection d'un médicament » -->
+                <VBox spacing="10" styleClass="form-card">
+                    <children>
+                        <Label text="Sélection" styleClass="section-title"/>
+
+                        <!-- Recherche + filtre par catégorie -->
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <children>
+                                <Label text="🔍"/>
+                                <TextField fx:id="searchField" promptText="Rechercher un médicament par nom..."
+                                           HBox.hgrow="ALWAYS">
+                                    <tooltip><Tooltip text="Filtre la liste des médicaments par nom"/></tooltip>
+                                </TextField>
+                                <ComboBox fx:id="categorieFilterCombo" prefWidth="170"/>
+                            </children>
+                        </HBox>
+
+                        <!-- Médicament + quantité + ajout -->
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <children>
+                                <ComboBox fx:id="medicamentCombo" promptText="Choisir un médicament"
+                                          HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                                    <tooltip><Tooltip text="Médicament à ajouter au panier"/></tooltip>
+                                </ComboBox>
+                                <Label text="Qté" styleClass="field-label"/>
+                                <Spinner fx:id="quantiteSpinner" prefWidth="90">
+                                    <tooltip><Tooltip text="Quantité à vendre (limitée au stock disponible)"/></tooltip>
+                                </Spinner>
+                                <Button text="➕ Ajouter au panier" onAction="#handleAjouterPanier"
+                                        styleClass="btn-primary">
+                                    <tooltip><Tooltip text="Ajoute le médicament sélectionné au panier"/></tooltip>
+                                </Button>
+                            </children>
+                        </HBox>
+
+                        <!-- Indicateur de stock restant du médicament sélectionné -->
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <children>
+                                <Label text="Stock restant :" styleClass="field-label"/>
+                                <ProgressBar fx:id="stockBar" progress="0" prefWidth="180"/>
+                                <Label fx:id="stockInfoLabel" text="—" styleClass="field-hint"/>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <!-- Tableau de la vente en cours (panier) -->
+                <Label text="Panier — vente en cours" styleClass="card-subtitle"/>
+                <TableView fx:id="panierTable" VBox.vgrow="ALWAYS" styleClass="data-table">
+                    <columns>
+                        <TableColumn fx:id="colMed" text="Médicament" prefWidth="240"/>
+                        <TableColumn fx:id="colQte" text="Qté" prefWidth="70"/>
+                        <TableColumn fx:id="colPrix" text="Prix U." prefWidth="110"/>
+                        <TableColumn fx:id="colSousTotal" text="Sous-total" prefWidth="120"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="Panier vide — ajoutez un médicament ci-dessus."/>
+                    </placeholder>
+                </TableView>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <children>
+                        <Label fx:id="panierInfoLabel" text="0 article(s)" styleClass="field-hint"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="🗑️ Retirer la ligne" onAction="#handleRetirerLigne" styleClass="btn-danger">
+                            <tooltip><Tooltip text="Retire du panier la ligne sélectionnée"/></tooltip>
+                        </Button>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </center>
+
+    <!-- ================= RIGHT : récapitulatif & paiement ================= -->
+    <right>
+        <ScrollPane fitToWidth="true" styleClass="form-scroll" prefWidth="360">
+            <content>
+                <VBox spacing="14" styleClass="form-card">
+                    <children>
+                        <Label text="Récapitulatif &amp; paiement" styleClass="section-title"/>
+
+                        <GridPane hgap="10" vgap="12" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="80"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <children>
+                                <Label text="Date" styleClass="field-label"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <DatePicker fx:id="dateVentePicker" maxWidth="Infinity"
+                                            GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label text="Paiement" styleClass="field-label"
+                                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <VBox spacing="6" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                    <children>
+                                        <RadioButton fx:id="especesRadio" text="Espèces"/>
+                                        <RadioButton fx:id="carteRadio" text="Carte"/>
+                                        <RadioButton fx:id="ordonnanceRadio" text="Ordonnance"/>
+                                        <RadioButton fx:id="creditRadio" text="À crédit">
+                                            <tooltip><Tooltip text="Vente à crédit au nom d'un client (ardoise)"/></tooltip>
+                                        </RadioButton>
+                                    </children>
+                                </VBox>
+
+                                <Label text="Client" styleClass="field-label"
+                                       GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="clientCombo" promptText="Client (crédit)" disable="true"
+                                          maxWidth="Infinity"
+                                          GridPane.rowIndex="2" GridPane.columnIndex="1">
+                                    <tooltip><Tooltip text="Client débiteur — actif uniquement en mode « À crédit »"/></tooltip>
+                                </ComboBox>
+
+                                <Label text="Remise" styleClass="field-label"
+                                       GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                <HBox spacing="10" alignment="CENTER_LEFT"
+                                      GridPane.rowIndex="3" GridPane.columnIndex="1">
+                                    <children>
+                                        <Slider fx:id="remiseSlider" min="0" max="30" value="0"
+                                                showTickMarks="true" showTickLabels="true"
+                                                majorTickUnit="10" blockIncrement="5" HBox.hgrow="ALWAYS">
+                                            <tooltip><Tooltip text="Remise appliquée sur le total (0 à 30 %)"/></tooltip>
+                                        </Slider>
+                                        <Label fx:id="remiseValueLabel" text="0 %" styleClass="slider-value"/>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </GridPane>
+
+                        <CheckBox fx:id="payeCheck" text="Payé" selected="true">
+                            <tooltip><Tooltip text="Décochez si la vente n'est pas encore réglée"/></tooltip>
+                        </CheckBox>
+
+                        <!-- Totaux -->
+                        <VBox spacing="6" styleClass="total-box">
+                            <children>
+                                <HBox alignment="CENTER_LEFT">
+                                    <children>
+                                        <Label text="Total brut" styleClass="field-label"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="totalBrutLabel" text="0.00 DH" styleClass="field-label"/>
+                                    </children>
+                                </HBox>
+                                <Label text="Total à payer" styleClass="field-label"/>
+                                <Label fx:id="totalNetLabel" text="0.00 DH" styleClass="total-amount"/>
+                            </children>
+                        </VBox>
+
+                        <!-- Boutons d'action -->
+                        <VBox spacing="8" styleClass="button-bar">
+                            <children>
+                                <Button fx:id="validerBtn" text="✅ Valider la vente" maxWidth="Infinity"
+                                        onAction="#handleValiderVente" styleClass="btn-primary">
+                                    <tooltip><Tooltip text="Enregistre la vente et décrémente le stock"/></tooltip>
+                                </Button>
+                                <Button text="✖️ Annuler" maxWidth="Infinity"
+                                        onAction="#handleAnnuler" styleClass="btn-danger">
+                                    <tooltip><Tooltip text="Vide le panier et réinitialise le formulaire"/></tooltip>
+                                </Button>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </right>
+
+    <!-- ================= BOTTOM : historique des ventes (repliable) ================= -->
+    <bottom>
+        <TitledPane text="🧾 Historique des ventes" expanded="false" styleClass="content-area">
+            <content>
+                <VBox spacing="10">
+                    <children>
+                        <TableView fx:id="historiqueTable" prefHeight="220" styleClass="data-table">
+                            <columns>
+                                <TableColumn fx:id="hColId" text="ID" prefWidth="55"/>
+                                <TableColumn fx:id="hColDate" text="Date" prefWidth="160"/>
+                                <TableColumn fx:id="hColMode" text="Mode" prefWidth="120"/>
+                                <TableColumn fx:id="hColTotal" text="Total" prefWidth="120"/>
+                            </columns>
+                            <placeholder>
+                                <Label text="Aucune vente enregistrée pour le moment."/>
+                            </placeholder>
+                        </TableView>
+
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <children>
+                                <Label fx:id="statusVenteLabel" text="0 vente(s)" styleClass="field-hint"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <ProgressIndicator fx:id="exportProgress" visible="false"
+                                                   prefWidth="26" prefHeight="26"/>
+                                <Button text="📤 Exporter CSV" onAction="#handleExportVente" styleClass="btn-secondary">
+                                    <tooltip><Tooltip text="Exporter l'historique des ventes en CSV"/></tooltip>
+                                </Button>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+            </content>
+        </TitledPane>
+    </bottom>
+</BorderPane>

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.pharmacie.controller.MedicamentController"
+            styleClass="content-root">
+
+    <!-- ============ Panneau latéral : alertes stock faible ============ -->
+    <left>
+        <VBox spacing="10" styleClass="side-card" prefWidth="250">
+            <children>
+                <Label text="⚠ Stock faible" styleClass="section-title"/>
+                <Label text="Médicaments à réapprovisionner" styleClass="field-hint" wrapText="true"/>
+                <ListView fx:id="stockFaibleList" VBox.vgrow="ALWAYS" styleClass="alert-list"/>
+            </children>
+        </VBox>
+    </left>
+
+    <!-- ============ Zone centrale : recherche + tableau ============ -->
+    <center>
+        <VBox spacing="12" styleClass="content-area">
+            <children>
+                <Label text="💊 Gestion des médicaments" styleClass="page-title"/>
+
+                <!-- Barre de recherche et filtres -->
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="toolbar">
+                    <children>
+                        <Label text="🔍"/>
+                        <TextField fx:id="searchField" promptText="Rechercher (nom, fournisseur)..."
+                                   HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="filterCategorie" promptText="Catégorie"/>
+                        <CheckBox fx:id="filterStockFaible" text="Stock faible seulement">
+                            <tooltip>
+                                <Tooltip text="N'afficher que les médicaments sous le seuil d'alerte"/>
+                            </tooltip>
+                        </CheckBox>
+                    </children>
+                </HBox>
+
+                <!-- Tableau des médicaments -->
+                <TableView fx:id="table" VBox.vgrow="ALWAYS" styleClass="data-table">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="45"/>
+                        <TableColumn fx:id="colNom" text="Nom" prefWidth="150"/>
+                        <TableColumn fx:id="colCategorie" text="Catégorie" prefWidth="120"/>
+                        <TableColumn fx:id="colPrix" text="Prix" prefWidth="85"/>
+                        <TableColumn fx:id="colStock" text="Stock" prefWidth="60"/>
+                        <TableColumn fx:id="colSeuil" text="Seuil" prefWidth="55"/>
+                        <TableColumn fx:id="colStockBar" text="Niveau" prefWidth="110"/>
+                        <TableColumn fx:id="colExpiration" text="Expiration" prefWidth="95"/>
+                        <TableColumn fx:id="colOrdonnance" text="Ordonn." prefWidth="65"/>
+                        <TableColumn fx:id="colDispo" text="Dispo" prefWidth="50"/>
+                        <TableColumn fx:id="colFournisseur" text="Fournisseur" prefWidth="120"/>
+                    </columns>
+                </TableView>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <children>
+                        <Label fx:id="statusLabel" styleClass="field-hint"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ProgressIndicator fx:id="exportProgress" visible="false"
+                                           prefWidth="26" prefHeight="26"/>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </center>
+
+    <!-- ============ Panneau droit : formulaire (Accordion) ============ -->
+    <right>
+        <ScrollPane fitToWidth="true" styleClass="form-scroll" prefWidth="370">
+            <content>
+                <VBox spacing="12" styleClass="form-card">
+                    <children>
+                        <Label text="Fiche médicament" styleClass="section-title"/>
+
+                        <Accordion fx:id="formAccordion">
+                            <panes>
+                                <TitledPane fx:id="infoPane" text="Informations générales">
+                                    <content>
+                                        <GridPane hgap="10" vgap="10" styleClass="form-grid">
+                                            <columnConstraints>
+                                                <ColumnConstraints minWidth="90"/>
+                                                <ColumnConstraints hgrow="ALWAYS"/>
+                                            </columnConstraints>
+                                            <children>
+                                                <Label text="Nom *" styleClass="field-label"
+                                                       GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                                <TextField fx:id="nomField" promptText="Nom du médicament"
+                                                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                                <Label text="Catégorie *" styleClass="field-label"
+                                                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="categorieCombo" maxWidth="Infinity"
+                                                          GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                                <Label text="Fournisseur" styleClass="field-label"
+                                                       GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                                <TextField fx:id="fournisseurField" promptText="Laboratoire / fournisseur"
+                                                           GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                                <Label text="Description" styleClass="field-label"
+                                                       GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                                <TextArea fx:id="descriptionArea" prefRowCount="3" wrapText="true"
+                                                          promptText="Description / posologie"
+                                                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                                            </children>
+                                        </GridPane>
+                                    </content>
+                                </TitledPane>
+                                <TitledPane text="Stock &amp; alertes">
+                                    <content>
+                                        <GridPane hgap="10" vgap="10" styleClass="form-grid">
+                                            <columnConstraints>
+                                                <ColumnConstraints minWidth="90"/>
+                                                <ColumnConstraints hgrow="ALWAYS"/>
+                                            </columnConstraints>
+                                            <children>
+                                                <Label text="Prix (DH)" styleClass="field-label"
+                                                       GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                                <Spinner fx:id="prixSpinner" maxWidth="Infinity"
+                                                         GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                                <Label text="Quantité stock" styleClass="field-label"
+                                                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                                <Spinner fx:id="stockSpinner" maxWidth="Infinity"
+                                                         GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                                <Label text="Seuil d'alerte" styleClass="field-label"
+                                                       GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                                <Spinner fx:id="seuilSpinner" maxWidth="Infinity"
+                                                         GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                                <Label text="Expiration" styleClass="field-label"
+                                                       GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                                <DatePicker fx:id="expirationPicker" maxWidth="Infinity"
+                                                            GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                                            </children>
+                                        </GridPane>
+                                    </content>
+                                </TitledPane>
+
+                                <TitledPane text="Disponibilité">
+                                    <content>
+                                        <VBox spacing="12" styleClass="form-grid">
+                                            <children>
+                                                <Label text="Sur ordonnance ?" styleClass="field-label"/>
+                                                <HBox spacing="16">
+                                                    <children>
+                                                        <RadioButton fx:id="ordOuiRadio" text="Oui"/>
+                                                        <RadioButton fx:id="ordNonRadio" text="Non"/>
+                                                    </children>
+                                                </HBox>
+                                                <CheckBox fx:id="disponibleCheck" text="Médicament disponible à la vente">
+                                                    <tooltip>
+                                                        <Tooltip text="Décochez pour retirer le médicament de la vente"/>
+                                                    </tooltip>
+                                                </CheckBox>
+                                            </children>
+                                        </VBox>
+                                    </content>
+                                </TitledPane>
+                            </panes>
+                        </Accordion>
+
+                        <!-- Boutons d'action -->
+                        <FlowPane hgap="8" vgap="8" styleClass="button-bar">
+                            <children>
+                                <Button text="➕ Ajouter" onAction="#handleAjouter" styleClass="btn-primary">
+                                    <tooltip><Tooltip text="Ajouter un nouveau médicament"/></tooltip>
+                                </Button>
+                                <Button text="✏️ Modifier" onAction="#handleModifier" styleClass="btn-secondary">
+                                    <tooltip><Tooltip text="Modifier le médicament sélectionné"/></tooltip>
+                                </Button>
+                                <Button text="🗑️ Supprimer" onAction="#handleSupprimer" styleClass="btn-danger">
+                                    <tooltip><Tooltip text="Supprimer le médicament sélectionné"/></tooltip>
+                                </Button>
+                                <Button text="♻️ Réinitialiser" onAction="#handleReset" styleClass="btn-secondary">
+                                    <tooltip><Tooltip text="Vider le formulaire"/></tooltip>
+                                </Button>
+                                <Button text="📤 Exporter CSV" onAction="#handleExport" styleClass="btn-secondary">
+                                    <tooltip><Tooltip text="Exporter la liste affichée en CSV"/></tooltip>
+                                </Button>
+                            </children>
+                        </FlowPane>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </right>
+</BorderPane>
