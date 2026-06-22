@@ -75,7 +75,7 @@ Le script `init_db.sql` crée la base `pharmacie_db`, les tables `medicament` et
 `ON DELETE RESTRICT`) et insère des **données d'exemple** (12 médicaments, 8 ventes).
 
 ```bash
-C
+   mysql -u root -p < init_db.sql
 ```
 
 > ⚙️ Les identifiants de connexion sont définis en constantes en haut de
